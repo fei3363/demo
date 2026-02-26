@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GitHub Pages 完整教學 — 2026 最新版（零安裝）</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700;900&family=JetBrains+Mono:wght@400;600&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-primary: #0a0a0f;
+    --bg-card: #12121a;
+    --bg-code: #1a1a28;
+    --accent: #6c5ce7;
+    --accent-glow: #a29bfe;
+    --accent-warm: #fd79a8;
+    --accent-green: #00cec9;
+    --accent-yellow: #ffeaa7;
+    --text-primary: #e8e8f0;
+    --text-secondary: #9090aa;
+    --text-dim: #5a5a72;
+    --border: #2a2a3c;
+    --gh-green: #238636;
+    --gh-dark: #161b22;
+    --gh-border: #30363d;
+    --gh-text: #e6edf3;
+    --gh-text-dim: #7d8590;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Noto Sans TC', sans-serif;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    line-height: 1.8;
+    overflow-x: hidden;
+  }
+  .progress-bar {
+    position: fixed; top: 0; left: 0; height: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--accent-warm));
+    z-index: 9999; width: 0%; transition: width 0.1s;
+  }
+  .top-nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    padding: 1rem 2rem;
+    display: flex; justify-content: space-between; align-items: center;
+    z-index: 100; background: rgba(10,10,15,0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid transparent; transition: border-color 0.3s;
+  }
+  .top-nav.scrolled { border-bottom-color: var(--border); }
+  .nav-logo {
+    font-family: 'JetBrains Mono', monospace; font-weight: 600; font-size: 0.9rem;
+    color: var(--text-primary); text-decoration: none;
+    display: flex; align-items: center; gap: 0.5rem;
+  }
+  .nav-links { display: flex; gap: 1.5rem; list-style: none; }
+  .nav-links a { color: var(--text-secondary); text-decoration: none; font-size: 0.85rem; transition: color 0.2s; }
+  .nav-links a:hover { color: var(--accent-glow); }
+  @media (max-width: 600px) { .nav-links { display: none; } }
+
+  .hero {
+    min-height: 100vh; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; text-align: center;
+    position: relative; padding: 2rem; overflow: hidden;
+  }
+  .hero::before {
+    content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
+    background:
+      radial-gradient(ellipse 600px 400px at 30% 40%, rgba(108,92,231,0.12) 0%, transparent 70%),
+      radial-gradient(ellipse 500px 500px at 70% 60%, rgba(253,121,168,0.08) 0%, transparent 70%),
+      radial-gradient(ellipse 300px 300px at 50% 20%, rgba(0,206,201,0.06) 0%, transparent 70%);
+    animation: heroFloat 20s ease-in-out infinite; pointer-events: none;
+  }
+  @keyframes heroFloat {
+    0%, 100% { transform: translate(0,0) rotate(0deg); }
+    33% { transform: translate(30px,-20px) rotate(1deg); }
+    66% { transform: translate(-20px,15px) rotate(-1deg); }
+  }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    padding: 0.4rem 1.2rem; border: 1px solid var(--accent); border-radius: 100px;
+    font-size: 0.8rem; color: var(--accent-glow); letter-spacing: 0.15em;
+    text-transform: uppercase; margin-bottom: 2rem;
+    backdrop-filter: blur(10px); background: rgba(108,92,231,0.08);
+    animation: fadeDown 0.8s ease-out;
+  }
+  .hero-badge .dot {
+    width: 6px; height: 6px; background: var(--accent-green);
+    border-radius: 50%; animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%,100%{ opacity:1; } 50%{ opacity:0.3; } }
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.5rem, 7vw, 5rem); font-weight: 900;
+    line-height: 1.1; margin-bottom: 1.5rem;
+    animation: fadeDown 0.8s ease-out 0.1s both;
+  }
+  .hero h1 .gradient-text {
+    background: linear-gradient(135deg, var(--accent-glow), var(--accent-warm), var(--accent-green));
+    background-size: 200% 200%;
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    animation: gradientShift 5s ease-in-out infinite;
+  }
+  @keyframes gradientShift { 0%,100%{ background-position:0% 50%; } 50%{ background-position:100% 50%; } }
+  .hero-sub {
+    font-size: clamp(1rem, 2.5vw, 1.25rem); color: var(--text-secondary);
+    max-width: 620px; margin-bottom: 1.2rem;
+    animation: fadeDown 0.8s ease-out 0.2s both;
+  }
+  .hero-highlight {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    padding: 0.6rem 1.4rem; background: rgba(0,206,201,0.08);
+    border: 1px solid rgba(0,206,201,0.2); border-radius: 10px;
+    color: var(--accent-green); font-size: 0.95rem; font-weight: 500;
+    margin-bottom: 2.5rem; animation: fadeDown 0.8s ease-out 0.25s both;
+  }
+  .hero-cta {
+    display: inline-flex; align-items: center; gap: 0.6rem;
+    padding: 1rem 2.4rem; background: linear-gradient(135deg, var(--accent), #8b5cf6);
+    color: #fff; text-decoration: none; border-radius: 12px;
+    font-weight: 600; font-size: 1.05rem; transition: all 0.3s ease;
+    animation: fadeDown 0.8s ease-out 0.3s both;
+    box-shadow: 0 4px 25px rgba(108,92,231,0.3);
+  }
+  .hero-cta:hover { transform: translateY(-2px); box-shadow: 0 8px 35px rgba(108,92,231,0.5); }
+  .hero-cta svg { transition: transform 0.3s; }
+  .hero-cta:hover svg { transform: translateY(3px); }
+  @keyframes fadeDown { from { opacity:0; transform:translateY(-20px); } to { opacity:1; transform:translateY(0); } }
+
+  .scroll-indicator {
+    position: absolute; bottom: 2rem; left: 50%; transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
+    color: var(--text-dim); font-size: 0.75rem; letter-spacing: 0.1em;
+    animation: fadeDown 0.8s ease-out 0.5s both;
+  }
+  .scroll-line {
+    width: 1px; height: 40px;
+    background: linear-gradient(to bottom, var(--accent), transparent);
+    animation: scrollPulse 2s ease-in-out infinite;
+  }
+  @keyframes scrollPulse { 0%,100%{ opacity:1; height:40px; } 50%{ opacity:0.5; height:25px; } }
+
+  .overview { max-width: 900px; margin: 0 auto; padding: 4rem 2rem; }
+  .overview-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.2rem; }
+  .overview-item {
+    background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px;
+    padding: 1.8rem; text-align: center; transition: all 0.3s ease;
+    position: relative; overflow: hidden;
+  }
+  .overview-item::before {
+    content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--accent-warm));
+    opacity: 0; transition: opacity 0.3s;
+  }
+  .overview-item:hover::before { opacity: 1; }
+  .overview-item:hover { transform: translateY(-4px); border-color: var(--accent); }
+  .overview-icon { font-size: 2.2rem; margin-bottom: 0.8rem; display: block; }
+  .overview-item h3 { font-size: 1rem; margin-bottom: 0.3rem; }
+  .overview-item p { font-size: 0.82rem; color: var(--text-secondary); }
+
+  .section-title { text-align: center; margin-bottom: 4rem; }
+  .section-title h2 { font-family: 'Playfair Display', serif; font-size: clamp(1.8rem, 4vw, 2.5rem); margin-bottom: 0.8rem; }
+  .section-title p { color: var(--text-secondary); font-size: 1.05rem; }
+
+  .steps-container { max-width: 880px; margin: 0 auto; padding: 2rem 2rem 6rem; position: relative; }
+  .steps-container::before {
+    content: ''; position: absolute; left: 32px; top: 0; bottom: 0; width: 2px;
+    background: linear-gradient(to bottom, var(--accent), var(--border) 20%, var(--border) 80%, var(--accent-green));
+  }
+  @media (max-width: 600px) { .steps-container::before { left: 22px; } }
+
+  .step {
+    position: relative; padding-left: 80px; margin-bottom: 4rem;
+    opacity: 0; transform: translateY(30px); transition: all 0.6s ease;
+  }
+  .step.visible { opacity: 1; transform: translateY(0); }
+  @media (max-width: 600px) { .step { padding-left: 60px; } }
+
+  .step-number {
+    position: absolute; left: 8px; top: 0; width: 50px; height: 50px;
+    background: var(--bg-primary); border: 2px solid var(--accent); border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'JetBrains Mono', monospace; font-weight: 600; font-size: 1rem;
+    color: var(--accent-glow); z-index: 2; transition: all 0.3s;
+  }
+  @media (max-width: 600px) { .step-number { width: 40px; height: 40px; left: 3px; font-size: 0.85rem; } }
+  .step:hover .step-number { background: var(--accent); color: #fff; box-shadow: 0 0 25px rgba(108,92,231,0.4); }
+
+  .step-content {
+    background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px;
+    padding: 2rem; transition: border-color 0.3s;
+  }
+  .step:hover .step-content { border-color: rgba(108,92,231,0.3); }
+
+  .step-tag {
+    display: inline-block; padding: 0.2rem 0.8rem; border-radius: 6px;
+    font-size: 0.7rem; font-weight: 600; letter-spacing: 0.08em;
+    text-transform: uppercase; margin-bottom: 0.8rem;
+  }
+  .tag-web { background: rgba(108,92,231,0.15); color: var(--accent-glow); }
+  .tag-code { background: rgba(0,206,201,0.15); color: var(--accent-green); }
+  .tag-deploy { background: rgba(253,121,168,0.15); color: var(--accent-warm); }
+  .tag-done { background: rgba(255,234,167,0.15); color: var(--accent-yellow); }
+
+  .step-content h3 { font-size: 1.35rem; margin-bottom: 1rem; line-height: 1.4; }
+  .step-content p { color: var(--text-secondary); margin-bottom: 1rem; font-size: 0.95rem; }
+  .step-content strong { color: var(--text-primary); }
+  .step-content a { color: var(--accent-glow); }
+
+  .substeps { list-style: none; margin: 1rem 0; }
+  .substeps li {
+    position: relative; padding-left: 1.8rem; margin-bottom: 0.8rem;
+    color: var(--text-secondary); font-size: 0.95rem;
+  }
+  .substeps li::before {
+    content: ''; position: absolute; left: 0; top: 0.6rem;
+    width: 8px; height: 8px; border-radius: 50%;
+    border: 2px solid var(--accent); background: transparent;
+  }
+  .substeps li strong { color: var(--text-primary); }
+
+  .gh-mock {
+    width: 100%; border-radius: 12px; border: 1px solid var(--gh-border);
+    margin: 1.2rem 0; overflow: hidden; background: var(--gh-dark); font-size: 0.85rem;
+  }
+  .gh-mock-bar {
+    display: flex; align-items: center; gap: 8px; padding: 0.65rem 1rem;
+    background: rgba(255,255,255,0.02); border-bottom: 1px solid var(--gh-border);
+  }
+  .gh-mock-bar .dots { display: flex; gap: 5px; }
+  .gh-mock-bar .dots span { width: 8px; height: 8px; border-radius: 50%; }
+  .gh-mock-bar .dots span:nth-child(1) { background: #ff5f56; opacity:0.7; }
+  .gh-mock-bar .dots span:nth-child(2) { background: #ffbd2e; opacity:0.7; }
+  .gh-mock-bar .dots span:nth-child(3) { background: #27c93f; opacity:0.7; }
+  .gh-url-bar {
+    flex: 1; background: rgba(255,255,255,0.04); border-radius: 6px;
+    padding: 0.3rem 0.8rem; font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem; color: var(--gh-text-dim);
+  }
+  .gh-mock-body { padding: 1.5rem; color: var(--gh-text); }
+  .gh-mock-title { font-size: 1.15rem; font-weight: 700; margin-bottom: 1rem; }
+  .gh-input-group { margin-bottom: 1rem; }
+  .gh-label { display: block; font-size: 0.78rem; color: var(--gh-text-dim); margin-bottom: 0.35rem; font-weight: 500; }
+  .gh-input {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    background: rgba(255,255,255,0.04); border: 1px solid var(--gh-border);
+    border-radius: 8px; padding: 0.45rem 0.9rem; font-size: 0.85rem; color: var(--gh-text);
+  }
+  .gh-input.highlight { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(108,92,231,0.2); }
+  .gh-radio-group { display: flex; gap: 1rem; margin-bottom: 1rem; }
+  .gh-radio { display: flex; align-items: center; gap: 0.4rem; font-size: 0.85rem; }
+  .gh-radio-dot {
+    width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--gh-border);
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .gh-radio-dot.active { border-color: var(--accent-green); }
+  .gh-radio-dot.active::after { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--accent-green); }
+  .gh-btn { display: inline-block; padding: 0.5rem 1.4rem; border-radius: 8px; font-size: 0.85rem; font-weight: 600; border: none; }
+  .gh-btn-green { background: var(--gh-green); color: #fff; }
+  .gh-tabs { display: flex; gap: 0; border-bottom: 1px solid var(--gh-border); margin-bottom: 1rem; }
+  .gh-tab { padding: 0.5rem 1rem; font-size: 0.82rem; color: var(--gh-text-dim); border-bottom: 2px solid transparent; }
+  .gh-tab.active { color: var(--gh-text); border-bottom-color: #fd8c73; }
+  .gh-select {
+    display: inline-flex; align-items: center; gap: 0.4rem;
+    background: rgba(255,255,255,0.04); border: 1px solid var(--gh-border);
+    border-radius: 8px; padding: 0.4rem 0.8rem; font-size: 0.85rem; color: var(--gh-text);
+  }
+  .gh-select .arrow { color: var(--gh-text-dim); font-size: 0.7rem; }
+  .gh-checkbox { display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; margin-bottom: 0.5rem; }
+  .gh-checkbox-box {
+    width: 16px; height: 16px; border: 1.5px solid var(--gh-border); border-radius: 3px;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .gh-checkbox-box.checked { background: var(--accent); border-color: var(--accent); }
+  .gh-checkbox-box.checked::after { content: '✓'; color: #fff; font-size: 0.7rem; font-weight: 700; }
+
+  .gh-editor-toolbar {
+    display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 1rem;
+    border-bottom: 1px solid var(--gh-border); background: rgba(255,255,255,0.015);
+  }
+  .gh-editor-tab { display: flex; gap: 0; }
+  .gh-editor-tab span {
+    padding: 0.35rem 0.8rem; font-size: 0.78rem; color: var(--gh-text-dim);
+    border: 1px solid var(--gh-border);
+  }
+  .gh-editor-tab span:first-child { border-radius: 6px 0 0 6px; }
+  .gh-editor-tab span:last-child { border-radius: 0 6px 6px 0; border-left: none; }
+  .gh-editor-tab span.active { background: rgba(255,255,255,0.05); color: var(--gh-text); }
+  .gh-editor-body { padding: 1rem; display: flex; gap: 0; }
+  .gh-line-numbers {
+    font-family: 'JetBrains Mono', monospace; font-size: 0.78rem;
+    color: var(--gh-text-dim); text-align: right; padding-right: 1rem;
+    user-select: none; line-height: 1.7; opacity: 0.5;
+  }
+  .gh-editor-code {
+    flex: 1; font-family: 'JetBrains Mono', monospace; font-size: 0.8rem;
+    line-height: 1.7; color: #c5c8d4; white-space: pre; overflow-x: auto;
+  }
+  .gh-editor-code .tag { color: #e06c75; }
+  .gh-editor-code .attr { color: #d19a66; }
+  .gh-editor-code .value { color: #98c379; }
+  .gh-commit-input {
+    width: 100%; background: rgba(255,255,255,0.04); border: 1px solid var(--gh-border);
+    border-radius: 8px; padding: 0.5rem 0.8rem; color: var(--gh-text); font-size: 0.85rem; margin-bottom: 0.8rem;
+  }
+
+  .tip-box {
+    padding: 1.2rem 1.4rem; border-radius: 12px; margin: 1.2rem 0; font-size: 0.9rem;
+    display: flex; gap: 0.8rem; align-items: flex-start;
+  }
+  .tip-box.info { background: rgba(108,92,231,0.08); border: 1px solid rgba(108,92,231,0.2); }
+  .tip-box.warning { background: rgba(255,234,167,0.06); border: 1px solid rgba(255,234,167,0.15); }
+  .tip-box.success { background: rgba(0,206,201,0.06); border: 1px solid rgba(0,206,201,0.15); }
+  .tip-icon { font-size: 1.2rem; flex-shrink: 0; margin-top: 2px; }
+  .tip-box p { color: var(--text-secondary); }
+
+  .code-block {
+    background: var(--bg-code); border: 1px solid var(--border); border-radius: 12px;
+    margin: 1.2rem 0; overflow: hidden;
+  }
+  .code-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0.6rem 1rem; background: rgba(255,255,255,0.02);
+    border-bottom: 1px solid var(--border);
+  }
+  .code-dots { display: flex; gap: 6px; }
+  .code-dots span { width: 10px; height: 10px; border-radius: 50%; }
+  .code-dots span:nth-child(1) { background: #ff5f56; }
+  .code-dots span:nth-child(2) { background: #ffbd2e; }
+  .code-dots span:nth-child(3) { background: #27c93f; }
+  .code-lang { font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; color: var(--text-dim); }
+  .copy-btn {
+    background: transparent; border: 1px solid var(--border); color: var(--text-dim);
+    padding: 0.3rem 0.7rem; border-radius: 6px; font-size: 0.7rem; cursor: pointer;
+    font-family: 'JetBrains Mono', monospace; transition: all 0.2s;
+  }
+  .copy-btn:hover { border-color: var(--accent); color: var(--accent-glow); }
+  .copy-btn.copied { border-color: var(--accent-green); color: var(--accent-green); }
+  .code-body { padding: 1.2rem 1.4rem; overflow-x: auto; }
+  .code-body pre {
+    font-family: 'JetBrains Mono', monospace; font-size: 0.82rem;
+    line-height: 1.7; color: #c5c8d4; white-space: pre;
+  }
+  .code-body .tag { color: #e06c75; }
+  .code-body .attr { color: #d19a66; }
+  .code-body .value { color: #98c379; }
+  .code-body .comment { color: #5a6270; font-style: italic; }
+
+  .hl { color: var(--accent-glow); font-weight: 500; }
+  .hl-green { color: var(--accent-green); }
+  .hl-pink { color: var(--accent-warm); }
+
+  .click-path {
+    display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; margin: 0.8rem 0; font-size: 0.9rem;
+  }
+  .click-path .path-item {
+    display: inline-flex; align-items: center; gap: 0.3rem;
+    padding: 0.3rem 0.7rem; background: rgba(108,92,231,0.1);
+    border: 1px solid rgba(108,92,231,0.2); border-radius: 6px;
+    color: var(--accent-glow); font-weight: 500; font-size: 0.85rem;
+  }
+  .click-path .path-arrow { color: var(--text-dim); font-size: 0.8rem; }
+
+  .final-section { max-width: 880px; margin: 0 auto; padding: 4rem 2rem 6rem; text-align: center; }
+  .final-card {
+    background: var(--bg-card); border: 1px solid var(--border); border-radius: 20px;
+    padding: 3rem; position: relative; overflow: hidden;
+  }
+  .final-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--accent-warm), var(--accent-green));
+  }
+  .final-card h2 { font-family: 'Playfair Display', serif; font-size: 2rem; margin-bottom: 1rem; }
+  .final-card p { color: var(--text-secondary); margin-bottom: 1.5rem; font-size: 1rem; }
+  .final-links { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+  .final-link {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    padding: 0.8rem 1.6rem; border: 1px solid var(--border); border-radius: 10px;
+    color: var(--text-primary); text-decoration: none; font-size: 0.9rem; transition: all 0.3s;
+  }
+  .final-link:hover { border-color: var(--accent); background: rgba(108,92,231,0.08); transform: translateY(-2px); }
+
+  footer {
+    text-align: center; padding: 3rem 2rem; color: var(--text-dim); font-size: 0.8rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .file-tree {
+    font-family: 'JetBrains Mono', monospace; font-size: 0.82rem; line-height: 2;
+    padding: 1.2rem 1.4rem; background: var(--bg-code); border: 1px solid var(--border);
+    border-radius: 12px; margin: 1.2rem 0; color: var(--text-secondary);
+  }
+  .file-tree .folder { color: var(--accent-glow); }
+  .file-tree .file { color: var(--accent-green); }
+</style>
+</head>
+<body>
+
+<div class="progress-bar" id="progressBar"></div>
+
+<nav class="top-nav" id="topNav">
+  <a href="#" class="nav-logo">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0112 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/></svg>
+    GitHub Pages 教學
+  </a>
+  <ul class="nav-links">
+    <li><a href="#steps">步驟教學</a></li>
+    <li><a href="#resources">資源</a></li>
+  </ul>
+</nav>
+
+<section class="hero">
+  <div class="hero-badge"><span class="dot"></span>2026 最新版</div>
+  <h1>用 <span class="gradient-text">GitHub Pages</span><br>免費部署你的網站</h1>
+  <p class="hero-sub">不需要安裝任何工具，全程在瀏覽器中操作。<br>直接在 GitHub 網頁上建立檔案，一鍵發布你的網站。</p>
+  <div class="hero-highlight">✨ 零安裝 · 純瀏覽器操作 · 完全免費</div>
+  <a href="#steps" class="hero-cta">
+    開始學習
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M19 12l-7 7-7-7"/></svg>
+  </a>
+  <div class="scroll-indicator"><span>SCROLL</span><div class="scroll-line"></div></div>
+</section>
+
+<section class="overview">
+  <div class="section-title">
+    <h2>你只需要兩樣東西</h2>
+    <p>真的只要這些，其他全部在瀏覽器完成</p>
+  </div>
+  <div class="overview-grid">
+    <div class="overview-item">
+      <span class="overview-icon">🌐</span>
+      <h3>一個瀏覽器</h3>
+      <p>Chrome、Safari、Edge 都可以</p>
+    </div>
+    <div class="overview-item">
+      <span class="overview-icon">🐙</span>
+      <h3>一個 GitHub 帳號</h3>
+      <p>前往 github.com 免費註冊</p>
+    </div>
+  </div>
+</section>
+
+<section class="steps-container" id="steps">
+  <div class="section-title">
+    <h2>完整步驟教學</h2>
+    <p>跟著做，5 分鐘內上線你的第一個網站</p>
+  </div>
+
+  <!-- Step 1 -->
+  <div class="step">
+    <div class="step-number">01</div>
+    <div class="step-content">
+      <span class="step-tag tag-web">GitHub 操作</span>
+      <h3>註冊 / 登入 GitHub</h3>
+      <p>前往 <a href="https://github.com" target="_blank">github.com</a>，如果還沒有帳號，點擊 <strong>Sign up</strong> 免費註冊一個。已有帳號直接 <strong>Sign in</strong> 登入。</p>
+      <div class="tip-box info">
+        <span class="tip-icon">💡</span>
+        <p>你的 <strong>username</strong> 會成為網站網址的一部分（例如 <code>username.github.io</code>），建議取一個簡潔好記的名字。</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Step 2 -->
+  <div class="step">
+    <div class="step-number">02</div>
+    <div class="step-content">
+      <span class="step-tag tag-web">GitHub 操作</span>
+      <h3>建立新的 Repository（倉庫）</h3>
+      <p>登入後，點擊右上角的 <strong>「+」</strong> 按鈕，選擇 <strong>「New repository」</strong>。</p>
+
+      <div class="gh-mock">
+        <div class="gh-mock-bar">
+          <div class="dots"><span></span><span></span><span></span></div>
+          <div class="gh-url-bar">github.com/new</div>
+        </div>
+        <div class="gh-mock-body">
+          <div class="gh-mock-title">Create a new repository</div>
+          <div class="gh-input-group">
+            <span class="gh-label">Owner / Repository name</span>
+            <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+              <span class="gh-input">your-username</span>
+              <span style="color:var(--gh-text-dim); font-size:1.1rem;">/</span>
+              <span class="gh-input highlight" style="font-weight:600;">my-website</span>
+            </div>
+          </div>
+          <div class="gh-input-group">
+            <span class="gh-label">Visibility</span>
+            <div class="gh-radio-group">
+              <div class="gh-radio"><span class="gh-radio-dot active"></span> Public</div>
+              <div class="gh-radio"><span class="gh-radio-dot"></span> Private</div>
+            </div>
+          </div>
+          <div class="gh-input-group">
+            <div class="gh-checkbox"><span class="gh-checkbox-box checked"></span> Add a README file</div>
+          </div>
+          <span class="gh-btn gh-btn-green">Create repository</span>
+        </div>
+      </div>
+
+      <ul class="substeps">
+        <li><strong>Repository name</strong>：輸入專案名稱，例如 <code>my-website</code></li>
+        <li>若想做<strong>個人主頁</strong>，請命名為 <strong class="hl">username.github.io</strong></li>
+        <li>Visibility 選擇 <strong class="hl-green">Public</strong>（免費帳號需要公開才能用 Pages）</li>
+        <li>勾選 <strong>✅ Add a README file</strong></li>
+        <li>點擊 <strong class="hl-green">Create repository</strong></li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Step 3 -->
+  <div class="step">
+    <div class="step-number">03</div>
+    <div class="step-content">
+      <span class="step-tag tag-code">建立檔案</span>
+      <h3>在 GitHub 上直接建立 index.html</h3>
+      <p>進入你剛建好的 Repository 頁面後，透過網頁介面直接建立 HTML 檔案：</p>
+
+      <div class="click-path">
+        <span class="path-item">📋 點擊 Add file ▾</span>
+        <span class="path-arrow">→</span>
+        <span class="path-item">📄 Create new file</span>
+      </div>
+
+      <div class="gh-mock">
+        <div class="gh-mock-bar">
+          <div class="dots"><span></span><span></span><span></span></div>
+          <div class="gh-url-bar">github.com/your-username/my-website/new/main</div>
+        </div>
+        <div class="gh-mock-body" style="padding:0;">
+          <div class="gh-editor-toolbar">
+            <div style="display:flex;align-items:center;gap:0.5rem;flex:1;">
+              <span style="color:var(--gh-text-dim);font-size:0.82rem;">my-website /</span>
+              <div style="background:rgba(255,255,255,0.04);border:1px solid var(--accent);border-radius:6px;padding:0.3rem 0.7rem;font-family:'JetBrains Mono',monospace;font-size:0.82rem;color:var(--accent-glow);box-shadow:0 0 0 2px rgba(108,92,231,0.15);">index.html</div>
+            </div>
+            <div class="gh-editor-tab">
+              <span class="active">Edit</span><span>Preview</span>
+            </div>
+          </div>
+          <div class="gh-editor-body">
+            <div class="gh-line-numbers">1<br>2<br>3<br>4<br>5<br>6<br>7<br>8<br>9<br>10<br>11<br>12<br>13<br>14<br>15<br>16<br>17<br>18<br>19<br>20</div>
+            <div class="gh-editor-code"><span class="tag">&lt;!DOCTYPE html&gt;</span>
+<span class="tag">&lt;html</span> <span class="attr">lang</span>=<span class="value">"zh-TW"</span><span class="tag">&gt;</span>
+<span class="tag">&lt;head&gt;</span>
+  <span class="tag">&lt;meta</span> <span class="attr">charset</span>=<span class="value">"UTF-8"</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;meta</span> <span class="attr">name</span>=<span class="value">"viewport"</span>
+    <span class="attr">content</span>=<span class="value">"width=device-width,
+    initial-scale=1.0"</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;title&gt;</span>我的網站<span class="tag">&lt;/title&gt;</span>
+  <span class="tag">&lt;style&gt;</span>
+    body {
+      font-family: sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      background: <span class="value">#0f0f23</span>;
+      color: <span class="value">#fff</span>;
+    }
+  <span class="tag">&lt;/style&gt;</span>
+<span class="tag">&lt;/head&gt;</span>
+<span class="tag">&lt;body&gt;</span>
+  <span class="tag">&lt;h1&gt;</span>🚀 Hello GitHub Pages!<span class="tag">&lt;/h1&gt;</span>
+<span class="tag">&lt;/body&gt;</span>
+<span class="tag">&lt;/html&gt;</span></div>
+          </div>
+        </div>
+      </div>
+
+      <ul class="substeps">
+        <li>在檔案名稱欄位輸入 <strong class="hl">index.html</strong>（GitHub Pages 會以它為首頁）</li>
+        <li>在編輯區貼上你的 HTML 程式碼（可直接複製下方範例）</li>
+      </ul>
+
+      <p>這是一份可以直接使用的完整範例：</p>
+
+      <div class="code-block">
+        <div class="code-header">
+          <div class="code-dots"><span></span><span></span><span></span></div>
+          <span class="code-lang">index.html — 複製貼到 GitHub 編輯器</span>
+          <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+        </div>
+        <div class="code-body"><pre>&lt;!DOCTYPE html&gt;
+&lt;html lang="zh-TW"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8"&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;
+  &lt;title&gt;我的第一個網站&lt;/title&gt;
+  &lt;style&gt;
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+      color: #fff;
+      text-align: center;
+      padding: 2rem;
+    }
+    h1 {
+      font-size: 3rem;
+      margin-bottom: 1rem;
+      background: linear-gradient(to right, #a29bfe, #fd79a8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    p { font-size: 1.2rem; color: #b8b8d0; max-width: 500px; }
+    .btn {
+      margin-top: 2rem;
+      padding: 0.8rem 2rem;
+      background: #6c5ce7;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(108,92,231,0.4);
+    }
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;🚀 我的第一個網站&lt;/h1&gt;
+  &lt;p&gt;這個網站是用 GitHub Pages 免費託管的，完全不需要安裝任何工具！&lt;/p&gt;
+  &lt;a href="https://pages.github.com" class="btn"&gt;了解 GitHub Pages&lt;/a&gt;
+
+  &lt;script&gt;
+    console.log('🎉 網站成功上線！');
+  &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</pre></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Step 4 -->
+  <div class="step">
+    <div class="step-number">04</div>
+    <div class="step-content">
+      <span class="step-tag tag-code">儲存檔案</span>
+      <h3>Commit（提交）你的檔案</h3>
+      <p>頁面往下捲，你會看到 <strong>「Commit changes」</strong> 區塊——這就像「儲存」按鈕：</p>
+
+      <div class="gh-mock">
+        <div class="gh-mock-bar">
+          <div class="dots"><span></span><span></span><span></span></div>
+          <div class="gh-url-bar">Commit changes</div>
+        </div>
+        <div class="gh-mock-body">
+          <div class="gh-mock-title" style="font-size:1rem;">Commit changes</div>
+          <div class="gh-input-group">
+            <span class="gh-label">Commit message</span>
+            <div class="gh-commit-input" style="display:block;">Add index.html</div>
+          </div>
+          <div class="gh-input-group">
+            <span class="gh-label">Extended description (optional)</span>
+            <div class="gh-commit-input" style="display:block; min-height:40px; opacity:0.5;">新增網站首頁</div>
+          </div>
+          <div class="gh-radio-group" style="margin-top:0.5rem;">
+            <div class="gh-radio"><span class="gh-radio-dot active"></span> Commit directly to the <code style="background:rgba(255,255,255,0.06);padding:0.1rem 0.4rem;border-radius:4px;">main</code> branch</div>
+          </div>
+          <span class="gh-btn gh-btn-green">Commit changes</span>
+        </div>
+      </div>
+
+      <ul class="substeps">
+        <li>Commit message 輸入描述，例如 <strong>「Add index.html」</strong></li>
+        <li>選擇 <strong>「Commit directly to the main branch」</strong></li>
+        <li>點擊 <strong class="hl-green">Commit changes</strong></li>
+      </ul>
+
+      <div class="tip-box success">
+        <span class="tip-icon">✅</span>
+        <p>你的 <code>index.html</code> 已經存在 GitHub 上了！接下來只要開啟 Pages 功能。</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Step 5 -->
+  <div class="step">
+    <div class="step-number">05</div>
+    <div class="step-content">
+      <span class="step-tag tag-deploy">部署設定</span>
+      <h3>啟用 GitHub Pages</h3>
+      <p>告訴 GitHub 把這個倉庫變成一個網站：</p>
+
+      <div class="click-path">
+        <span class="path-item">⚙️ Settings</span>
+        <span class="path-arrow">→</span>
+        <span class="path-item">左側選單 Pages</span>
+      </div>
+
+      <div class="gh-mock">
+        <div class="gh-mock-bar">
+          <div class="dots"><span></span><span></span><span></span></div>
+          <div class="gh-url-bar">github.com/your-username/my-website/settings/pages</div>
+        </div>
+        <div class="gh-mock-body">
+          <div class="gh-tabs">
+            <div class="gh-tab">General</div>
+            <div class="gh-tab">Collaborators</div>
+            <div class="gh-tab active">Pages</div>
+            <div class="gh-tab">Environments</div>
+          </div>
+          <div class="gh-mock-title" style="font-size:1.1rem;">GitHub Pages</div>
+          <p style="font-size:0.82rem; color:var(--gh-text-dim); margin-bottom:1.2rem;">Build and deployment</p>
+          <div class="gh-input-group">
+            <span class="gh-label">Source</span>
+            <span class="gh-select">📋 Deploy from a branch <span class="arrow">▾</span></span>
+          </div>
+          <div class="gh-input-group">
+            <span class="gh-label">Branch</span>
+            <div style="display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap;">
+              <span class="gh-select" style="border-color:var(--accent);">main <span class="arrow">▾</span></span>
+              <span class="gh-select">/ (root) <span class="arrow">▾</span></span>
+              <span class="gh-btn gh-btn-green" style="padding:0.4rem 1rem; font-size:0.8rem;">Save</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <ul class="substeps">
+        <li>在 Repository 上方選單點擊 <strong>Settings</strong></li>
+        <li>左側找到 <strong class="hl">Pages</strong>（在「Code and automation」區塊下）</li>
+        <li><strong>Source</strong> 選 <strong>「Deploy from a branch」</strong></li>
+        <li><strong>Branch</strong> 選 <strong class="hl">main</strong>，資料夾選 <strong>/ (root)</strong></li>
+        <li>點擊 <strong class="hl-green">Save</strong></li>
+      </ul>
+
+      <div class="tip-box info">
+        <span class="tip-icon">💡</span>
+        <p>儲存後 GitHub 會自動啟動 Actions 來部署網站，通常只需 <strong>1～3 分鐘</strong>。</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Step 6 -->
+  <div class="step">
+    <div class="step-number">06</div>
+    <div class="step-content">
+      <span class="step-tag tag-done">完成！</span>
+      <h3>🎉 查看你的網站</h3>
+      <p>部署完成後，回到 <strong>Settings → Pages</strong>，你會看到：</p>
+
+      <div class="tip-box success" style="flex-direction:column; align-items:flex-start; gap:0.5rem;">
+        <div style="display:flex; align-items:center; gap:0.6rem;">
+          <span class="tip-icon">🎉</span>
+          <strong style="font-size:1rem; color:var(--accent-green);">Your site is live at</strong>
+        </div>
+        <code style="color:var(--accent-green); font-size:1.05rem; font-family:'JetBrains Mono',monospace; padding-left:2rem;">
+          https://your-username.github.io/my-website/
+        </code>
+      </div>
+
+      <p>點擊連結即可看到你的網站！網址規則：</p>
+      <div class="file-tree">
+<span class="comment">// 一般專案</span>
+<span class="folder">https://</span><span class="file">username</span><span class="folder">.github.io/</span><span class="file">repo-name</span><span class="folder">/</span>
+
+<span class="comment">// 如果 repo 命名為 username.github.io</span>
+<span class="folder">https://</span><span class="file">username</span><span class="folder">.github.io/</span>
+      </div>
+
+      <div class="tip-box warning">
+        <span class="tip-icon">⏳</span>
+        <p>顯示 404 別緊張！可能還在部署中，等 <strong>2～5 分鐘</strong>後重整頁面。也可到 <strong>Actions</strong> 分頁查看部署進度。</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Step 7 -->
+  <div class="step">
+    <div class="step-number">07</div>
+    <div class="step-content">
+      <span class="step-tag tag-code">日常維護</span>
+      <h3>修改或新增更多檔案</h3>
+      <p>之後更新內容完全不需要離開瀏覽器：</p>
+
+      <p style="margin-top:0.5rem;"><strong>✏️ 修改現有檔案：</strong></p>
+      <div class="click-path">
+        <span class="path-item">點擊 index.html</span>
+        <span class="path-arrow">→</span>
+        <span class="path-item">✏️ 右上角 Edit 鉛筆按鈕</span>
+        <span class="path-arrow">→</span>
+        <span class="path-item">修改完 Commit changes</span>
+      </div>
+
+      <p style="margin-top:1rem;"><strong>📄 新增更多頁面：</strong></p>
+      <div class="click-path">
+        <span class="path-item">Add file ▾</span>
+        <span class="path-arrow">→</span>
+        <span class="path-item">Create new file</span>
+        <span class="path-arrow">→</span>
+        <span class="path-item">輸入檔名 &amp; 內容</span>
+        <span class="path-arrow">→</span>
+        <span class="path-item">Commit</span>
+      </div>
+
+      <p style="margin-top:1rem;"><strong>📤 上傳圖片或其他檔案：</strong></p>
+      <div class="click-path">
+        <span class="path-item">Add file ▾</span>
+        <span class="path-arrow">→</span>
+        <span class="path-item">Upload files</span>
+        <span class="path-arrow">→</span>
+        <span class="path-item">拖曳檔案到頁面</span>
+        <span class="path-arrow">→</span>
+        <span class="path-item">Commit</span>
+      </div>
+
+      <div class="tip-box info">
+        <span class="tip-icon">💡</span>
+        <p>每次 Commit 後，GitHub Pages 會<strong>自動重新部署</strong>，1～2 分鐘後就能看到更新。</p>
+      </div>
+
+      <p>你可以建立多個頁面，例如：</p>
+      <div class="file-tree">
+<span class="folder">📁 my-website/</span>
+├── <span class="file">index.html</span>      <span class="comment">← 首頁（必要）</span>
+├── <span class="file">about.html</span>      <span class="comment">← 關於頁面</span>
+├── <span class="file">contact.html</span>    <span class="comment">← 聯絡頁面</span>
+├── <span class="file">style.css</span>       <span class="comment">← 共用樣式</span>
+├── <span class="file">script.js</span>       <span class="comment">← JavaScript</span>
+├── <span class="folder">📁 images/</span>     <span class="comment">← 圖片（用 Upload files 上傳）</span>
+│   ├── <span class="file">logo.png</span>
+│   └── <span class="file">hero.jpg</span>
+└── <span class="file">README.md</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Step 8 Bonus -->
+  <div class="step">
+    <div class="step-number">🌟</div>
+    <div class="step-content">
+      <span class="step-tag tag-deploy">進階技巧</span>
+      <h3>在網頁上建立子資料夾</h3>
+      <p>GitHub 不能直接建立空資料夾，但有個簡單的技巧：</p>
+
+      <div class="click-path">
+        <span class="path-item">Add file → Create new file</span>
+      </div>
+
+      <p>在檔名欄位輸入 <strong class="hl">images/placeholder.txt</strong>，打出 <code>/</code> 時 GitHub 會自動把前面的文字變成資料夾名稱。</p>
+
+      <div class="gh-mock">
+        <div class="gh-mock-bar">
+          <div class="dots"><span></span><span></span><span></span></div>
+          <div class="gh-url-bar">建立子資料夾示範</div>
+        </div>
+        <div class="gh-mock-body">
+          <div style="display:flex; align-items:center; gap:0.5rem; font-family:'JetBrains Mono',monospace; font-size:0.85rem;">
+            <span style="color:var(--gh-text-dim);">my-website /</span>
+            <span style="background:rgba(108,92,231,0.15); padding:0.2rem 0.6rem; border-radius:4px; color:var(--accent-glow);">images</span>
+            <span style="color:var(--gh-text-dim);">/</span>
+            <span style="border:1px solid var(--accent); padding:0.2rem 0.6rem; border-radius:4px; color:var(--accent-glow);">placeholder.txt</span>
+          </div>
+          <p style="font-size:0.78rem; color:var(--gh-text-dim); margin-top:0.8rem;">💡 輸入 <code>/</code> 時會自動建立資料夾。Commit 後，再用 Upload files 上傳真正的圖片到該資料夾。</p>
+        </div>
+      </div>
+
+      <div class="tip-box warning">
+        <span class="tip-icon">⚠️</span>
+        <p>圖片是二進位檔案，請用 <strong>Add file → Upload files</strong> 上傳，不能用 Create new file 建立。</p>
+      </div>
+    </div>
+  </div>
+
+</section>
+
+<section class="final-section" id="resources">
+  <div class="final-card">
+    <h2>🎓 恭喜你學會了！</h2>
+    <p>你已經成功用純瀏覽器操作，將 HTML 上架到 GitHub Pages。<br>以下是一些實用的參考資源：</p>
+    <div class="final-links">
+      <a href="https://docs.github.com/en/pages" class="final-link" target="_blank">📘 官方文件</a>
+      <a href="https://docs.github.com/en/pages/quickstart" class="final-link" target="_blank">⚡ 快速入門</a>
+      <a href="https://pages.github.com/" class="final-link" target="_blank">🌐 GitHub Pages 首頁</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>GitHub Pages 完整教學 — 2026 最新版（零安裝版） ｜ 用 ❤️ 製作</p>
+</footer>
+
+<script>
+  window.addEventListener('scroll', () => {
+    const s = document.documentElement.scrollTop;
+    const h = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+    document.getElementById('progressBar').style.width = (s / h) * 100 + '%';
+    document.getElementById('topNav').classList.toggle('scrolled', s > 50);
+  });
+
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+  document.querySelectorAll('.step').forEach(s => observer.observe(s));
+
+  function copyCode(btn) {
+    const pre = btn.closest('.code-block').querySelector('pre');
+    navigator.clipboard.writeText(pre.innerText).then(() => {
+      btn.textContent = 'Copied!';
+      btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('copied'); }, 2000);
+    });
+  }
+
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', e => {
+      e.preventDefault();
+      const t = document.querySelector(a.getAttribute('href'));
+      if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
+</script>
+</body>
+</html>
